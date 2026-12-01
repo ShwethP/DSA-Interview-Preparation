@@ -32,6 +32,7 @@ int main()
     {
         nextNode = curr->next;
         curr->next = prev;
+
         prev = curr;
         curr = nextNode;
     }

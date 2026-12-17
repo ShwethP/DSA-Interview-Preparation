@@ -1,0 +1,185 @@
+
+# Q24 – Subsets II
+
+## Problem Statement
+
+Given an integer array that may contain duplicates, return all possible unique subsets (the power set).
+
+The solution must not contain duplicate subsets.
+
+Example:
+
+Input: `a = {1, 2, 2}`
+
+Output:
+
+```text
+{}
+{1}
+{1,2}
+{1,2,2}
+{2}
+{2,2}
+```
+
+## 1. Approach – Sorting + Loop + Recursion
+
+We use recursion to generate subsets and sorting to handle duplicates.
+
+### Step 1: Sort the array
+
+```cpp
+sort(a.begin(), a.end());
+```
+
+Sorting places duplicate elements next to each other.
+
+For example:
+
+```text
+Original: {2, 1, 2}
+Sorted:   {1, 2, 2}
+```
+
+### Step 2: Store the current subset
+
+```cpp
+result.push_back(current);
+```
+
+At every recursive call, the current subset is a valid subset.
+
+Therefore, we store it immediately.
+
+This also includes the empty subset at the initial call.
+
+### Step 3: Explore possible next elements
+
+```cpp
+for (int i = index; i < a.size(); i++)
+```
+
+The loop tries every available element as the next element in the subset.
+
+### Step 4: Skip duplicate choices
+
+```cpp
+if (i > index && a[i] == a[i - 1])
+    continue;
+```
+
+This prevents choosing the same value as another starting choice at the same recursion level.
+
+Important:
+
+- `i > index` ensures we only skip duplicates after the first choice at the current level.
+- `a[i] == a[i - 1]` checks whether the current value is equal to the previous value.
+- `continue` skips the current iteration and moves to the next loop iteration.
+
+We do not globally remove duplicate elements because multiple copies can belong to the same subset.
+
+For example, `{2,2}` must remain valid.
+
+### Step 5: Include, recurse, and backtrack
+
+```cpp
+current.push_back(a[i]);
+
+findSubsets(i + 1, a, current, result);
+
+current.pop_back();
+```
+
+- `push_back()` makes the choice.
+- Recursive call explores all possibilities after that choice.
+- `pop_back()` undoes the choice so the next loop iteration starts with the correct subset.
+
+We use `i + 1` because each input element can only be used once.
+
+## 2. Complete Code
+
+```cpp
+void findSubsets(
+    int index,
+    vector<int>& a,
+    vector<int>& current,
+    vector<vector<int>>& result)
+{
+    result.push_back(current);
+
+    for (int i = index; i < a.size(); i++)
+    {
+        if (i > index && a[i] == a[i - 1])
+            continue;
+
+        current.push_back(a[i]);
+
+        findSubsets(i + 1, a, current, result);
+
+        current.pop_back();
+    }
+}
+```
+
+Call:
+
+```cpp
+sort(a.begin(), a.end());
+
+vector<int> current;
+vector<vector<int>> result;
+
+findSubsets(0, a, current, result);
+```
+
+## 3. Loop + Recursion Pattern
+
+This is different from the explicit include/exclude pattern.
+
+In include/exclude recursion, every element creates two recursive calls.
+
+Here, a loop chooses the next possible element, and recursion explores the combinations after that choice.
+
+The sequence is:
+
+1. Choose an element.
+2. Add it to the current subset.
+3. Explore recursively.
+4. Remove the chosen element.
+5. Try the next element.
+
+## 4. Important Difference: Q23 vs Q24
+
+| Q23 – Subset Sums | Q24 – Subsets II |
+|---|---|
+| Collects sums | Collects actual subsets |
+| Uses include/exclude recursion | Uses loop + recursion |
+| Duplicates are allowed | Duplicate subsets are avoided |
+| Does not require sorting | Sorts to handle duplicates |
+| Uses `currentSum` | Uses `current` vector |
+
+## 5. Complexity
+
+- Sorting: O(N log N).
+- Subset generation: O(N × 2^N) worst-case time, including output copying.
+- Auxiliary space: O(N) for recursion and the current subset.
+- Output space: O(N × 2^N) in the worst case.
+
+## 6. Test Cases
+
+| Input | Expected unique subsets |
+|---|---|
+| `{1,2,2}` | `{}, {1}, {1,2}, {1,2,2}, {2}, {2,2}` |
+| `{1,1}` | `{}, {1}, {1,1}` |
+| `{1,2,3}` | 8 subsets |
+| `{}` | `{}` |
+| `{2,2,2}` | `{}, {2}, {2,2}, {2,2,2}` |
+| `{4}` | `{}, {4}` |
+
+## Key Learnings
+
+- Sorting helps place duplicates together.
+- Duplicate skipping happens at the same recursion level, not globally.
+- `i > index` is essential to allow repeated values at deeper recursion levels.
+- Loop + recursion is a common backtracking pattern.
+- `push_back()` makes a choice, recursive call explores it, and `pop_back()` undoes it.

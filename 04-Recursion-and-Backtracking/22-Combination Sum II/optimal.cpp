@@ -1,59 +1,78 @@
+
 #include <bits/stdc++.h>
 using namespace std;
 
-void printSubsequencesWithSum(
-    vector<int> &a,
+void combinationSum2(
     int index,
-    int currentSum,
+    vector<int> &a,
     int target,
-    vector<int> &current)
+    vector<int> &current,
+    vector<vector<int>> &result)
 {
-    // Step 1: Base condition
-    if (index == a.size())
+    // Base condition: target reached
+    if (target == 0)
     {
-        // If we have processed every element:
-
-        // Check whether currentSum == target.
-        if (currentSum == target)
-        { // If yes, print current.
-            for (int num : current)
-            {
-                cout << num << " ";
-            }
-            cout << endl;
-        }
+        result.push_back(current);
         return;
-
-        // Return.
     }
 
-    // Step 2: Include current element
-    // Add a[index] to current.
-    current.push_back(a[index]);
-    // Make recursive call with:
-    printSubsequencesWithSum(a, index + 1, currentSum + a[index], target, current);
-    // index + 1
-    // currentSum + a[index]
+    // Explore all possible candidates from index onwards
+    for (int i = index; i < a.size(); i++)
+    {
+        // Skip duplicate choices at the same recursion level
+        if (i > index && a[i] == a[i - 1])
+        {
+            continue;
+        }
 
-    // Backtrack:
-    // Remove the element you just added.
-    // we dind do this step previous question even that was a subsequence cause we passes that by value to explore the exclude branch we need to remove the last element we pushed in include backtracking step cause we have passed the array here by reference
-    current.pop_back();
+        // Since the array is sorted, no later candidate can fit
+        if (a[i] > target)
+        {
+            break;
+        }
 
-    // Step 3: Exclude current element
-    // Make recursive call with:
-    printSubsequencesWithSum(a, index + 1, currentSum, target, current);
-    // index + 1
-    // currentSum unchanged
+        // Take the current candidate
+        current.push_back(a[i]);
+
+        // Move to i + 1 because reuse is not allowed
+        combinationSum2(
+            i + 1,
+            a,
+            target - a[i],
+            current,
+            result);
+
+        // Backtrack: undo the selection
+        current.pop_back();
+    }
 }
 
 int main()
 {
     vector<int> a = {10, 1, 2, 7, 6, 1, 5};
-    int index = 0, target = 8, currentSum = 0;
-    vector<int> current = {};
+    int target = 8;
 
-    printSubsequencesWithSum(a, index, currentSum, target, current);
+    // Sort to group duplicate values together
+    sort(a.begin(), a.end());
+
+    vector<int> current;
+    vector<vector<int>> result;
+
+    combinationSum2(
+        0, a, target, current, result);
+
+    // Print all unique combinations
+    for (auto &combination : result)
+    {
+        cout << "{ ";
+
+        for (int num : combination)
+        {
+            cout << num << " ";
+        }
+
+        cout << "}" << endl;
+    }
 
     return 0;
 }
